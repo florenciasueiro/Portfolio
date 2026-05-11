@@ -16,7 +16,6 @@ export default function IntroTypographySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const titleWrapRef = useRef<HTMLDivElement | null>(null);
-  const metaRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLDivElement | null>(null);
   const oRef = useRef<HTMLSpanElement | null>(null);
 
@@ -65,10 +64,10 @@ export default function IntroTypographySection() {
     const section = sectionRef.current;
     const frame = frameRef.current;
     const title = titleWrapRef.current;
-    const meta = metaRef.current;
     const image = imageRef.current;
     const oLetter = oRef.current;
-    if (!section || !frame || !title || !meta || !image || !oLetter) return;
+    const reveal = document.getElementById("home-reveal");
+    if (!section || !frame || !title || !image || !oLetter || !reveal) return;
 
     const ctx = gsap.context(() => {
       let deltaX = 0;
@@ -94,39 +93,43 @@ export default function IntroTypographySection() {
         });
       };
 
-      updateGeometry();
+      const updateRevealOrigin = () => {
+        gsap.set(reveal, {
+          transformOrigin: `50% ${window.innerHeight / 2}px`,
+        });
+      };
 
-      const tl = gsap.timeline({
+      updateGeometry();
+      updateRevealOrigin();
+
+      gsap.set(reveal, {
+        scale: 0,
+        opacity: 0,
+        filter: "blur(28px)",
+        willChange: "transform, filter, opacity",
+      });
+
+      gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: "+=150%",
+          end: "+=100%",
           scrub: 1,
           pin: true,
+          pinSpacing: false,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: updateGeometry,
         },
-      });
-
-      tl.to(
-        title,
-        {
-          scale: 3.15,
-          x: () => deltaX * 0.3,
-          y: () => deltaY * 0.3,
-          opacity: 1,
-          filter: "blur(10px)",
-          duration: 1.1,
-          ease: "none",
-        },
-        0
-      )
+      })
         .to(
-          meta,
+          title,
           {
-            y: -18,
-            opacity: 0,
+            scale: 3.15,
+            x: () => deltaX * 0.3,
+            y: () => deltaY * 0.3,
+            filter: "blur(10px)",
+            duration: 0.6,
             ease: "none",
           },
           0
@@ -135,10 +138,11 @@ export default function IntroTypographySection() {
           title,
           {
             opacity: 0,
-            filter: "blur(20px)",
+            filter: "blur(22px)",
+            duration: 0.4,
             ease: "none",
           },
-          0.34
+          0.6
         )
         .to(
           image,
@@ -146,13 +150,34 @@ export default function IntroTypographySection() {
             xPercent: 42,
             yPercent: 4,
             opacity: 0,
+            duration: 0.7,
             ease: "none",
           },
           0
         );
+
+      gsap.to(reveal, {
+        scale: 1,
+        opacity: 1,
+        filter: "blur(0px)",
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: reveal,
+          start: "top top",
+          end: "+=100%",
+          scrub: 1,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: updateRevealOrigin,
+        },
+      });
     }, section);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      gsap.set(reveal, { clearProps: "all" });
+    };
   }, [reduced]);
 
   return (
@@ -191,61 +216,29 @@ export default function IntroTypographySection() {
 
       <div
         ref={frameRef}
-        className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl items-end gap-10 px-4 pb-8 pt-24 md:px-6 md:pb-10 md:pt-28"
+        className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-10 px-4 pb-8 pt-24 md:px-6 md:pb-10 md:pt-28"
       >
-        <div
-          ref={metaRef}
-          className="pointer-events-none absolute left-4 top-22 md:left-6"
-        >
-          <div className="space-y-4 text-[rgb(160,24,36)]">
-            <div className="text-xs leading-5">
-              <p className="font-medium">florencia sueiro</p>
-              <p className="opacity-70">front-end developer</p>
-            </div>
-            <div className="text-xs leading-5">
-              <p className="font-medium">web design</p>
-              <p className="opacity-70">ux/ui · creative coding</p>
-            </div>
-            <div className="text-xs leading-5">
-              <p className="font-medium">welcome to my portfolio</p>
-              <p className="opacity-70">(the first one in my life)</p>
-            </div>
-            <div className="text-xs leading-5 opacity-70">©{new Date().getFullYear()}</div>
-          </div>
-        </div>
-
         <motion.div
           ref={titleWrapRef}
           initial="hidden"
           animate="show"
           variants={container}
-          className="relative self-start pt-16 pr-[14vw] md:pt-20 md:pr-[28vw] lg:pr-[34vw]"
+          className="relative self-center"
         >
-          <div
-            className="absolute -left-6 top-1/2 h-[2px] w-40 -translate-y-1/2 bg-[rgba(160,24,36,0.48)] blur-[0.5px] md:-left-10 md:w-60"
-            aria-hidden="true"
-          />
-
           <motion.p
-            className="select-none font-[var(--font-display)] text-[clamp(4.8rem,13vw,12rem)] leading-[0.82] tracking-[-0.065em] text-[rgb(160,24,36)]"
+            className="select-none whitespace-nowrap font-[var(--font-display)] text-[clamp(2.6rem,10vw,9rem)] leading-[0.9] tracking-[-0.055em] text-[rgb(160,24,36)]"
             style={{
               filter: `url(#${filterId})`,
               textShadow: "0 8px 24px rgba(24,26,31,0.08)",
             }}
             aria-hidden="true"
           >
-            <motion.span className="block" variants={word}>
-              welc
+            <motion.span className="inline-block" variants={word}>
+              mi p
               <span ref={oRef} className="inline-block">
                 o
               </span>
-              me
-            </motion.span>
-            <motion.span className="block" variants={word}>
-              to my
-            </motion.span>
-            <motion.span className="block" variants={word}>
-              portfolio
+              rtfolio
             </motion.span>
           </motion.p>
 
